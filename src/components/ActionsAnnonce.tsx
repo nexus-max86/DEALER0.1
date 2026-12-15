@@ -6,7 +6,7 @@ import { STATUTS, STATUTS_VENDEUR, LIMITE_GRATUITE, estLimiteAnnonces, statutDe,
 import { useUtilisateur } from '@/lib/useCompte'
 import Icone from './Icone'
 
-type Produit = { id: string; titre: string; prix: number; vendeur_id: string | null; statut: string | null; quantite: number | null; vendus: number | null; vues: number | null }
+type Produit = { id: string; titre: string; prix: number; devise?: string | null; vendeur_id: string | null; statut: string | null; quantite: number | null; vendus: number | null; vues: number | null }
 
 export default function ActionsAnnonce({ produit, telephoneVendeur, prenomVendeur, lien }: { produit: Produit; telephoneVendeur: string | null; prenomVendeur: string; lien: string }) {
   const router = useRouter()
@@ -142,7 +142,7 @@ export default function ActionsAnnonce({ produit, telephoneVendeur, prenomVendeu
       </p>
 
       {numero && !vendu && (
-        <a href={'https://wa.me/' + numero + '?text=' + encodeURIComponent('Bonjour, je suis intéressé(e) par votre annonce « ' + produit.titre + ' » à ' + prixAffiche(produit.prix) + ' sur DEALER : ' + lien)}
+        <a href={'https://wa.me/' + numero + '?text=' + encodeURIComponent('Bonjour, je suis intéressé(e) par votre annonce « ' + produit.titre + ' » à ' + prixAffiche(produit.prix, produit.devise) + ' sur DEALER : ' + lien)}
           target="_blank" rel="noopener noreferrer" className="bouton bouton-whatsapp bouton-large">
           <Icone nom="whatsapp" taille={18} /> Ou contacter sur WhatsApp
         </a>

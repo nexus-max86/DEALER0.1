@@ -13,7 +13,7 @@ import BadgeStatut from '@/components/BadgeStatut'
 import VitrineProfil, { type AvisVitrine } from '@/components/VitrineProfil'
 
 type Profil = { id: string; prenom: string | null; nom: string | null; telephone: string | null; ville: string | null; bio: string | null; avatar_url: string | null; created_at?: string; pro_jusqua?: string | null; verifie_jusqua?: string | null; boutique_nom?: string | null; boutique_description?: string | null; boutique_banniere?: string | null }
-type Annonce = { id: string; titre: string; prix: number; images: string[] | null; categorie: string | null; statut: string | null; quantite: number; vendus: number; vues: number; created_at: string }
+type Annonce = { id: string; titre: string; prix: number; devise?: string | null; images: string[] | null; categorie: string | null; statut: string | null; quantite: number; vendus: number; vues: number; created_at: string }
 
 const BIO_MAX = 500
 
@@ -47,7 +47,7 @@ export default function Account() {
       await assurerProfil(u).catch(() => {})
       const [p, a, m] = await Promise.all([
         supabase.from('profiles').select('id, prenom, nom, telephone, ville, bio, avatar_url, created_at, pro_jusqua, verifie_jusqua, boutique_nom').eq('id', u.id).maybeSingle(),
-        supabase.from('produits').select('id, titre, prix, images, categorie, statut, quantite, vendus, vues, created_at').eq('vendeur_id', u.id).order('created_at', { ascending: false }),
+        supabase.from('produits').select('id, titre, prix, devise, images, categorie, statut, quantite, vendus, vues, created_at').eq('vendeur_id', u.id).order('created_at', { ascending: false }),
         supabase.from('messages').select('id', { count: 'exact', head: true }).eq('destinataire_id', u.id),
       ])
       let pr = p.data as Profil | null
@@ -261,7 +261,7 @@ export default function Account() {
             photos={annonces.filter(a => a.images?.[0] && statutDe(a.statut) !== 'suspendu').slice(0, 12).map(a => ({ id: a.id, image: a.images![0], titre: a.titre }))}
             avis={avis}
             retour="/"
-            boutonDroite={<a href="#profil" className="bouton-noir" style={{ background: 'white', color: 'var(--text)' }}><Icone nom="crayon" taille={16} /> Modifier</a>}
+            boutonDroite={<a href="#profil" className="bouton-noir" style={{ background: 'var(--white)', color: 'var(--text)' }}><Icone nom="crayon" taille={16} /> Modifier</a>}
             actions={<>
               <button type="button" onClick={() => inputPhoto.current?.click()} disabled={photoEnvoi} aria-label="Changer la photo de profil" className="rond rond-sombre"><Icone nom="photo" taille={18} /></button>
               <a href="/messages" className="rond" aria-label="Mes messages" style={{ border: 'none' }}><Icone nom="message" taille={18} /></a>
@@ -363,7 +363,7 @@ export default function Account() {
               </form>
             </section>
           ) : (
-            <a href="/offres" className="carte" style={{ padding: 20, borderRadius: 22, display: 'flex', gap: 14, alignItems: 'center', background: 'var(--text)', color: 'white', borderColor: 'var(--text)' }}>
+            <a href="/offres" className="carte" style={{ padding: 20, borderRadius: 22, display: 'flex', gap: 14, alignItems: 'center', background: 'var(--encre)', color: 'white', borderColor: 'var(--text)' }}>
               <span className="rond rond-sombre"><Icone nom="boutique" taille={20} /></span>
               <span style={{ flex: 1 }}>
                 <span style={{ display: 'block', fontWeight: 800, fontSize: 16 }}>Tu as un commerce ? Ouvre ta boutique</span>
@@ -399,7 +399,7 @@ export default function Account() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <a href={'/product/' + a.id} style={{ display: 'block', fontSize: 15, fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.titre}</a>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4, flexWrap: 'wrap' }}>
-                          <span style={{ fontWeight: 800 }}>{prixAffiche(a.prix)}</span>
+                          <span style={{ fontWeight: 800 }}>{prixAffiche(a.prix, a.devise)}</span>
                           <BadgeStatut statut={a.statut} quantite={a.quantite} petit />
                         </div>
                         <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4, display: 'flex', gap: 12, flexWrap: 'wrap' }}>

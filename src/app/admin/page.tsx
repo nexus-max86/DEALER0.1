@@ -21,7 +21,7 @@ type Stats = {
   pro_actifs: number; verifies_actifs: number; paiements_en_attente: number; revenus_mois: number; revenus_pub_mois: number
 }
 type Annonce = {
-  id: string; titre: string; prix: number; images: string[] | null; categorie: string | null; ville: string | null
+  id: string; titre: string; prix: number; devise?: string | null; images: string[] | null; categorie: string | null; ville: string | null
   statut: string | null; quantite: number | null; vendus: number | null; vues: number | null; created_at: string; vendeur_id: string | null
 }
 type Membre = {
@@ -59,7 +59,7 @@ export default function Admin() {
   const charger = useCallback(async () => {
     const [s, a, m, b] = await Promise.all([
       supabase.rpc('dealer_admin_stats'),
-      supabase.from('produits').select('id, titre, prix, images, categorie, ville, statut, quantite, vendus, vues, created_at, vendeur_id')
+      supabase.from('produits').select('id, titre, prix, devise, images, categorie, ville, statut, quantite, vendus, vues, created_at, vendeur_id')
         .order('created_at', { ascending: false }).limit(300),
       supabase.rpc('dealer_admin_membres'),
       supabase.from('profiles').select('id, pro_jusqua, verifie_jusqua').or('pro_jusqua.not.is.null,verifie_jusqua.not.is.null'),
@@ -231,7 +231,7 @@ export default function Admin() {
                   <Vignette a={a} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p className="admin-titre">{a.titre}</p>
-                    <p className="admin-meta">{prixAffiche(a.prix)} · {nomMembre(a.vendeur_id ? parId.get(a.vendeur_id) : null)} · {dateCourte(a.created_at)}</p>
+                    <p className="admin-meta">{prixAffiche(a.prix, a.devise)} · {nomMembre(a.vendeur_id ? parId.get(a.vendeur_id) : null)} · {dateCourte(a.created_at)}</p>
                   </div>
                   <BadgeStatut statut={a.statut} quantite={a.quantite} avecStock={false} petit />
                 </div>
@@ -266,7 +266,7 @@ export default function Admin() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p className="admin-titre">{a.titre}</p>
                       <p className="admin-meta">
-                        {prixAffiche(a.prix)} · {categorie(a.categorie)?.label || a.categorie || '—'} · {a.ville || '—'}
+                        {prixAffiche(a.prix, a.devise)} · {categorie(a.categorie)?.label || a.categorie || '—'} · {a.ville || '—'}
                       </p>
                       <p className="admin-meta">
                         Par {nomMembre(vendeur)}{vendeur?.email ? ' (' + vendeur.email + ')' : ''} · {dateCourte(a.created_at)} · {a.vues ?? 0} vue{(a.vues ?? 0) > 1 ? 's' : ''}

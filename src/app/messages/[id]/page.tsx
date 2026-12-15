@@ -11,7 +11,7 @@ import BadgeStatut from '@/components/BadgeStatut'
 
 type Message = { id: string; expediteur_id: string; destinataire_id: string; produit_id: string | null; contenu: string; lu: boolean; created_at: string; envoi?: 'en-cours' | 'echec' }
 type Profil = { id: string; prenom: string | null; nom: string | null; avatar_url: string | null; telephone: string | null }
-type Produit = { id: string; titre: string; prix: number; images: string[] | null; statut: string | null; quantite: number | null; vendeur_id: string }
+type Produit = { id: string; titre: string; prix: number; devise?: string | null; images: string[] | null; statut: string | null; quantite: number | null; vendeur_id: string }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const REPONSES_RAPIDES = ['Bonjour, est-ce toujours disponible ?', 'Quel est votre dernier prix ?', 'Où peut-on se rencontrer ?']
@@ -55,7 +55,7 @@ export default function Conversation() {
       const ids = new Set(liste.map(x => x.produit_id).filter(Boolean) as string[])
       if (annonceId && UUID.test(annonceId)) ids.add(annonceId)
       if (ids.size) {
-        const { data } = await supabase.from('produits').select('id, titre, prix, images, statut, quantite, vendeur_id').in('id', [...ids])
+        const { data } = await supabase.from('produits').select('id, titre, prix, devise, images, statut, quantite, vendeur_id').in('id', [...ids])
         const parId = Object.fromEntries(((data as Produit[]) || []).map(x => [x.id, x]))
         setProduits(parId)
         const derniere = [...liste].reverse().find(x => x.produit_id)?.produit_id
@@ -154,7 +154,7 @@ export default function Conversation() {
             <span style={{ minWidth: 0, flex: 1 }}>
               <span style={{ display: 'block', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{annonce.titre}</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 3, flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 800, fontSize: 14 }}>{prixAffiche(annonce.prix)}</span>
+                <span style={{ fontWeight: 800, fontSize: 14 }}>{prixAffiche(annonce.prix, annonce.devise)}</span>
                 <BadgeStatut statut={annonce.statut} quantite={annonce.quantite} petit />
               </span>
             </span>

@@ -26,7 +26,7 @@ export default async function Merci({ searchParams }: { searchParams: Promise<{ 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {lien && <a href={'/product/' + valide} style={{ background: 'var(--primary)', color: 'white', padding: '14px 24px', borderRadius: 8, fontWeight: 700 }}>Voir mon annonce</a>}
             {lien && <a href={'https://wa.me/?text=' + encodeURIComponent('Regarde mon annonce sur DEALER : ' + lien)} target="_blank" rel="noopener noreferrer" style={{ background: '#1FA855', color: 'white', padding: '14px 24px', borderRadius: 8, fontWeight: 700 }}>Partager sur WhatsApp</a>}
-            <a href="/sell" style={{ border: '1.5px solid var(--border)', color: 'var(--text)', padding: '13px 24px', borderRadius: 8, fontWeight: 600, background: 'white' }}>Publier une autre annonce</a>
+            <a href="/sell" style={{ border: '1.5px solid var(--border)', color: 'var(--text)', padding: '13px 24px', borderRadius: 8, fontWeight: 600, background: 'var(--white)' }}>Publier une autre annonce</a>
             <a href="/account" style={{ color: 'var(--primary)', fontWeight: 600, fontSize: 14, marginTop: 4 }}>Gérer mes annonces</a>
           </div>
         </div>

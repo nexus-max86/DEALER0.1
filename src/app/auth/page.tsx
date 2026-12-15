@@ -31,7 +31,7 @@ function traduireErreur(err: ErreurAuth | null): string {
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '12px 14px', border: '1.5px solid var(--border)', borderRadius: 8,
-  fontSize: 16, fontFamily: 'inherit', outline: 'none', background: 'white',
+  fontSize: 16, fontFamily: 'inherit', outline: 'none', background: 'var(--white)',
 }
 const labelStyle: React.CSSProperties = { fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }
 const aideStyle: React.CSSProperties = { fontSize: 12, color: 'var(--text-secondary)', marginTop: 5 }
@@ -281,7 +281,7 @@ export default function Auth() {
                   <li>Clique sur le lien : tu reviens ici, déjà connecté.</li>
                 </ol>
                 <button type="button" onClick={renvoyerEmail} disabled={loading}
-                  style={{ border: '1.5px solid var(--primary)', color: 'var(--primary)', background: 'white', fontWeight: 700, padding: '12px 0', borderRadius: 8, fontSize: 15, cursor: 'pointer' }}>
+                  style={{ border: '1.5px solid var(--primary)', color: 'var(--primary)', background: 'var(--white)', fontWeight: 700, padding: '12px 0', borderRadius: 8, fontSize: 15, cursor: 'pointer' }}>
                   {loading ? 'Patiente…' : 'Je n’ai rien reçu : renvoyer le mail'}
                 </button>
                 <button type="button" onClick={() => changerMode('connexion')} style={lienStyle}>J'ai confirmé : me connecter</button>

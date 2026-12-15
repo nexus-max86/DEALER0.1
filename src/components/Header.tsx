@@ -40,7 +40,10 @@ export default function Header() {
             <Icone nom="coeur" />
           </a>
           {user && <NotifBell userId={user.id} />}
-          <a href="/account" className="entete-avatar" title={user ? 'Mon compte' : 'Se connecter'} aria-label={user ? 'Mon compte' : 'Se connecter'}>
+          <a href="/parametres" className="entete-lien" title="Paramètres" aria-label="Paramètres">
+            <Icone nom="reglages" />
+          </a>
+          <a href="/account" className="entete-avatar desktop-only" title={user ? 'Mon compte' : 'Se connecter'} aria-label={user ? 'Mon compte' : 'Se connecter'}>
             {user ? <Avatar url={profil?.avatar_url} nom={profil?.prenom || user.email} taille={42} /> : <Icone nom="utilisateur" />}
           </a>
           <a href="/sell" className="bouton bouton-principal desktop-only" style={{ padding: '10px 16px', borderRadius: 14 }}>

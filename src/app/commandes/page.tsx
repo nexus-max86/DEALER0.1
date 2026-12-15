@@ -10,7 +10,7 @@ import Avatar from '@/components/Avatar'
 import Icone from '@/components/Icone'
 
 type Commande = {
-  id: string; reference: string; produit_id: string; acheteur_id: string; vendeur_id: string; quantite: number; montant: number
+  id: string; reference: string; produit_id: string; acheteur_id: string; vendeur_id: string; quantite: number; montant: number; devise?: string | null
   operateur: string; numero_payeur: string; transaction_id: string | null; statut: 'payee' | 'confirmee' | 'refusee'
   acheteur_lat: number; acheteur_lng: number; acheteur_precision: number | null
   vendeur_lat: number | null; vendeur_lng: number | null; vendeur_precision: number | null
@@ -68,7 +68,7 @@ export default function Commandes() {
   }
 
   async function traiter(c: Commande, accepter: boolean) {
-    if (!accepter && !confirm('Tu n’as pas reçu ' + prixAffiche(c.montant) + ' (réf. ' + c.reference + ') ? L’acheteur sera prévenu.')) return
+    if (!accepter && !confirm('Tu n’as pas reçu ' + prixAffiche(c.montant, c.devise) + ' (réf. ' + c.reference + ') ? L’acheteur sera prévenu.')) return
     setErreur(''); setEnCours(c.id)
     try {
       const pos = accepter ? await demanderPosition() : null
@@ -134,7 +134,7 @@ export default function Commandes() {
                       </div>
                       <p style={{ fontWeight: 700, marginTop: 6 }}>{p?.titre || 'Annonce supprimée'}{c.quantite > 1 ? ' × ' + c.quantite : ''}</p>
                       <p style={{ fontSize: 14, marginTop: 2 }}>
-                        <strong>{prixAffiche(c.montant)}</strong> · {OPERATEURS.find(o => o.code === c.operateur)?.court || c.operateur} depuis le {c.numero_payeur}
+                        <strong>{prixAffiche(c.montant, c.devise)}</strong> · {OPERATEURS.find(o => o.code === c.operateur)?.court || c.operateur} depuis le {c.numero_payeur}
                         {c.transaction_id ? ' · transaction ' + c.transaction_id : ''}
                       </p>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>

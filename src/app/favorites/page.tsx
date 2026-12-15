@@ -18,7 +18,7 @@ export default function Favorites() {
       if (!session) { window.location.href = '/auth?next=/favorites'; return }
       const { data } = await supabase
         .from('favoris')
-        .select('id, produits(id, titre, prix, categorie, marque, ville, images, statut, quantite)')
+        .select('id, produits(id, titre, prix, devise, categorie, marque, ville, images, statut, quantite)')
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: false })
       setFavoris(((data as unknown as Favori[]) || []).filter(f => f.produits))
@@ -55,7 +55,7 @@ export default function Favorites() {
               <div key={f.id} style={{ position: 'relative' }}>
                 <CarteProduit p={f.produits!} />
                 <button type="button" onClick={() => retirer(f)} aria-label={'Retirer ' + f.produits!.titre + ' des favoris'}
-                  style={{ position: 'absolute', top: 8, right: 8, background: 'white', border: '1px solid var(--border)', borderRadius: '50%', width: 34, height: 34, cursor: 'pointer', color: '#D92D20', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  style={{ position: 'absolute', top: 8, right: 8, background: 'var(--white)', border: '1px solid var(--border)', borderRadius: '50%', width: 34, height: 34, cursor: 'pointer', color: '#D92D20', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Icone nom="coeur" taille={18} style={{ fill: 'currentColor' }} />
                 </button>
               </div>

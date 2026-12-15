@@ -8,7 +8,7 @@ import Icone from './Icone'
 
 // Payer un article par mobile money directement au vendeur.
 // L'acheteur déclare son paiement avec sa position GPS ; le vendeur confirme avec la sienne.
-export default function AchatMobileMoney({ produit }: { produit: { id: string; titre: string; prix: number; vendeur_id: string | null; quantite: number | null } }) {
+export default function AchatMobileMoney({ produit }: { produit: { id: string; titre: string; prix: number; devise?: string | null; vendeur_id: string | null; quantite: number | null } }) {
   const { user, pret } = useUtilisateur()
   const [numeros, setNumeros] = useState<MobileMoney | null>(null)
   const [ouvert, setOuvert] = useState(false)
@@ -35,7 +35,7 @@ export default function AchatMobileMoney({ produit }: { produit: { id: string; t
 
   if (!user) {
     return (
-      <a href={'/auth?next=/product/' + produit.id} className="bouton bouton-large" style={{ background: 'var(--text)', color: 'white', borderRadius: 16, marginBottom: 10 }}>
+      <a href={'/auth?next=/product/' + produit.id} className="bouton bouton-large" style={{ background: 'var(--encre)', color: 'white', borderRadius: 16, marginBottom: 10 }}>
         <Icone nom="portefeuille" taille={19} /> Se connecter pour payer par mobile money
       </a>
     )
@@ -83,7 +83,7 @@ export default function AchatMobileMoney({ produit }: { produit: { id: string; t
 
   if (!ouvert) {
     return (
-      <button type="button" onClick={() => setOuvert(true)} className="bouton bouton-large" style={{ background: 'var(--text)', color: 'white', borderRadius: 16, marginBottom: 10 }}>
+      <button type="button" onClick={() => setOuvert(true)} className="bouton bouton-large" style={{ background: 'var(--encre)', color: 'white', borderRadius: 16, marginBottom: 10 }}>
         <Icone nom="portefeuille" taille={19} /> Payer par mobile money
       </button>
     )
@@ -120,7 +120,7 @@ export default function AchatMobileMoney({ produit }: { produit: { id: string; t
 
       {choisi && (
         <div>
-          <p className="etiquette-champ">2. Envoie {prixAffiche(total)} à ce numéro</p>
+          <p className="etiquette-champ">2. Envoie {prixAffiche(total, produit.devise)} à ce numéro</p>
           <div className="ligne-numero" style={{ borderRadius: 14 }}>
             <span style={{ width: 10, height: 10, borderRadius: '50%', background: choisi.couleur, flexShrink: 0 }} />
             <span style={{ flex: 1, minWidth: 0 }}>

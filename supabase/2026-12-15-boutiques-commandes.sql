@@ -54,6 +54,13 @@ create policy "Ajouter ses numéros" on public.mobile_money for insert to authen
 create policy "Modifier ses numéros" on public.mobile_money for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
+-- 3 bis. Monnaie de l'annonce : dollar (USD) ou franc congolais (CDF, affiché « FC »)
+alter table public.produits add column if not exists devise text not null default 'USD';
+do $$ begin
+  alter table public.produits add constraint produits_devise_valide check (devise in ('USD', 'CDF'));
+exception when duplicate_object then null; end $$;
+grant insert (devise), update (devise) on public.produits to authenticated;
+
 -- 4. Achats payés par mobile money, avec la position GPS de l'acheteur et du vendeur
 create table if not exists public.commandes (
   id uuid primary key default gen_random_uuid(),
@@ -62,7 +69,8 @@ create table if not exists public.commandes (
   acheteur_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   vendeur_id uuid not null references auth.users(id) on delete cascade,
   quantite int not null default 1 check (quantite between 1 and 99),
-  montant numeric(10,2) not null default 0,
+  montant numeric(14,2) not null default 0,
+  devise text not null default 'USD',
   operateur text not null check (operateur in ('mpesa', 'orange', 'airtel', 'afrimoney')),
   numero_payeur text not null check (char_length(numero_payeur) between 8 and 20),
   transaction_id text check (transaction_id is null or char_length(transaction_id) <= 60),
@@ -106,6 +114,7 @@ begin
   end if;
   new.vendeur_id := v_p.vendeur_id;
   new.montant := v_p.prix * new.quantite;
+  new.devise := coalesce(v_p.devise, 'USD');
   new.statut := 'payee';
   new.vendeur_lat := null; new.vendeur_lng := null; new.vendeur_precision := null; new.confirmee_le := null;
   if (select count(*) from public.commandes c where c.acheteur_id = new.acheteur_id and c.statut = 'payee') >= 5 then
@@ -124,7 +133,7 @@ returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
   insert into public.notifications (user_id, type, titre, contenu, lien)
-  select new.vendeur_id, 'commande', 'Paiement reçu ? ' || new.montant || ' $',
+  select new.vendeur_id, 'commande', 'Paiement reçu ? ' || new.montant || case when new.devise = 'CDF' then ' FC' else ' $' end,
          p.titre || ' · ' || upper(new.operateur) || ' · ' || new.numero_payeur || ' · réf. ' || new.reference
            || '. Vérifie ton mobile money puis confirme la vente.',
          '/commandes?vue=ventes'

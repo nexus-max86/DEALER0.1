@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { supabase, assurerProfil } from '@/lib/supabase'
-import { CATEGORIES, ETATS, VILLES, LIMITE_GRATUITE, OPERATEURS, badgesDe, estLimiteAnnonces, photo, numeroWhatsApp, prixAffiche } from '@/lib/catalogue'
+import { CATEGORIES, ETATS, VILLES, LIMITE_GRATUITE, OPERATEURS, badgesDe, estLimiteAnnonces, photo, numeroWhatsApp, prixAffiche, DEVISES, type Devise } from '@/lib/catalogue'
 import { chargerMobileMoney, enregistrerMobileMoney, verifierNumeros, aUnNumero, type MobileMoney } from '@/lib/mobileMoney'
 import Header from '@/components/Header'
 import Icone from '@/components/Icone'
@@ -48,10 +48,10 @@ function messageErreur(message: string) {
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '12px 14px', border: '1.5px solid var(--border)', borderRadius: 8,
-  fontSize: 16, fontFamily: 'inherit', outline: 'none', background: 'white',
+  fontSize: 16, fontFamily: 'inherit', outline: 'none', background: 'var(--white)',
 }
 const labelStyle: React.CSSProperties = { fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }
-const btnBack: React.CSSProperties = { flex: 1, padding: '13px 0', borderRadius: 8, border: '1.5px solid var(--border)', background: 'white', cursor: 'pointer', fontWeight: 600, fontSize: 15 }
+const btnBack: React.CSSProperties = { flex: 1, padding: '13px 0', borderRadius: 8, border: '1.5px solid var(--border)', background: 'var(--white)', cursor: 'pointer', fontWeight: 600, fontSize: 15 }
 const btnNext: React.CSSProperties = { flex: 2, padding: '14px 0', borderRadius: 8, border: 'none', background: 'var(--primary)', color: 'white', cursor: 'pointer', fontWeight: 700, fontSize: 15 }
 
 export default function Sell() {
@@ -61,6 +61,7 @@ export default function Sell() {
   const [titre, setTitre] = useState('')
   const [description, setDescription] = useState('')
   const [prix, setPrix] = useState('')
+  const [devise, setDevise] = useState<Devise>('USD')
   const [marque, setMarque] = useState('')
   const [taille, setTaille] = useState('')
   const [etat, setEtat] = useState('')
@@ -181,6 +182,7 @@ export default function Sell() {
         titre: titre.trim(),
         description: description.trim(),
         prix: montant,
+        devise,
         categorie: cat,
         marque: marque.trim() || null,
         taille: taille.trim() || null,
@@ -376,10 +378,15 @@ export default function Sell() {
                 <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 20 }}>Les acheteurs t’écrivent sur DEALER et tu reçois une notification.</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div>
-                    <label htmlFor="prix" style={labelStyle}>Prix en dollars *</label>
+                    <label htmlFor="prix" style={labelStyle}>Prix *</label>
+                    <div className="onglets-pilules" role="group" aria-label="Monnaie" style={{ marginBottom: 8 }}>
+                      {DEVISES.map(d => (
+                        <button key={d.code} type="button" aria-pressed={devise === d.code} onClick={() => setDevise(d.code)}>{d.label}</button>
+                      ))}
+                    </div>
                     <div style={{ position: 'relative' }}>
-                      <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: 'var(--text-secondary)' }}>$</span>
-                      <input id="prix" type="number" inputMode="decimal" value={prix} onChange={e => setPrix(e.target.value)} placeholder="0" min="1" step="0.01" style={{ ...inputStyle, paddingLeft: 30 }} />
+                      <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', fontWeight: 700, color: 'var(--text-secondary)' }}>{devise === 'CDF' ? 'FC' : '$'}</span>
+                      <input id="prix" type="number" inputMode="decimal" value={prix} onChange={e => setPrix(e.target.value)} placeholder={devise === 'CDF' ? '25000' : '0'} min="1" step={devise === 'CDF' ? '50' : '0.01'} style={{ ...inputStyle, paddingLeft: devise === 'CDF' ? 40 : 30 }} />
                     </div>
                   </div>
                   <div>
@@ -425,7 +432,7 @@ export default function Sell() {
                       <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: 15, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{titre || 'Sans titre'}</p>
                         <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{categorieChoisie?.label} · {etat} · {ville}</p>
-                        <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--primary)' }}>{prix ? prixAffiche(prix.replace(',', '.')) : 'Prix à indiquer'}</p>
+                        <p style={{ fontSize: 15, fontWeight: 700, color: 'var(--primary)' }}>{prix ? prixAffiche(prix.replace(',', '.'), devise) : 'Prix à indiquer'}</p>
                       </div>
                     </div>
                   </div>

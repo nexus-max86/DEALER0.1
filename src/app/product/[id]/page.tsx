@@ -29,11 +29,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const p = await chargerProduit(id)
   if (!p) return { title: 'Annonce introuvable' }
-  const description = (prixAffiche(p.prix) + ' · ' + (p.ville || 'Lubumbashi') + ' · ' + (p.description || '')).slice(0, 160)
+  const description = (prixAffiche(p.prix, p.devise) + ' · ' + (p.ville || 'Lubumbashi') + ' · ' + (p.description || '')).slice(0, 160)
   return {
     title: p.titre,
     description,
-    openGraph: { title: p.titre + ' · ' + prixAffiche(p.prix), description, url: SITE_URL + '/product/' + p.id, images: p.images?.length ? [p.images[0]] : undefined },
+    openGraph: { title: p.titre + ' · ' + prixAffiche(p.prix, p.devise), description, url: SITE_URL + '/product/' + p.id, images: p.images?.length ? [p.images[0]] : undefined },
   }
 }
 
@@ -47,7 +47,7 @@ export default async function PageProduit({ params }: Props) {
     ? await db.from('profiles').select('id, prenom, nom, telephone, ville, created_at, avatar_url, bio, pro_jusqua, verifie_jusqua, boutique_nom').eq('id', p.vendeur_id).maybeSingle()
     : { data: null }
   const { data: similaires } = await db.from('produits')
-    .select('id, titre, prix, categorie, marque, ville, images, statut, quantite')
+    .select('id, titre, prix, devise, categorie, marque, ville, images, statut, quantite')
     .in('statut', ['actif', 'reserve']).eq('categorie', p.categorie).neq('id', p.id)
     .order('created_at', { ascending: false }).limit(4)
 
@@ -93,13 +93,13 @@ export default async function PageProduit({ params }: Props) {
 
               </div>
               <h1 style={{ fontSize: 'clamp(28px, 5vw, 38px)', fontWeight: 800, marginBottom: 10, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{p.titre}</h1>
-              <p style={{ fontFamily: "'Inter Tight', Inter, sans-serif", fontSize: 36, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 4 }}>{prixAffiche(p.prix)}</p>
+              <p style={{ fontFamily: "'Inter Tight', Inter, sans-serif", fontSize: 36, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 4 }}>{prixAffiche(p.prix, p.devise)}</p>
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 6 }}><Icone nom="lieu" taille={16} /> {p.ville || 'Lubumbashi'}, publiée {datePublication(p.created_at)}</p>
 
               {statut !== 'vendu' && <AchatMobileMoney produit={{ id: p.id, titre: p.titre, prix: Number(p.prix), vendeur_id: p.vendeur_id, quantite: p.quantite }} />}
               <ActionsAnnonce lien={lien} prenomVendeur={vendeur?.prenom || 'le vendeur'} telephoneVendeur={vendeur?.telephone || null}
                 produit={{ id: p.id, titre: p.titre, prix: p.prix, vendeur_id: p.vendeur_id, statut: p.statut, quantite: p.quantite, vendus: p.vendus, vues: p.vues }} />
-              <a href={'https://wa.me/?text=' + encodeURIComponent(p.titre + ', ' + prixAffiche(p.prix) + ' sur DEALER : ' + lien)} target="_blank" rel="noopener noreferrer"
+              <a href={'https://wa.me/?text=' + encodeURIComponent(p.titre + ', ' + prixAffiche(p.prix, p.devise) + ' sur DEALER : ' + lien)} target="_blank" rel="noopener noreferrer"
                 className="lien-discret" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 20, color: 'var(--text-secondary)' }}>
                 <Icone nom="partager" taille={16} /> Partager cette annonce
               </a>

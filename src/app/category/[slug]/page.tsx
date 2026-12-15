@@ -21,7 +21,7 @@ export default function Categorie() {
     if (!slug) return
     async function load() {
       setLoading(true)
-      let q = supabase.from('produits').select('id, titre, prix, categorie, marque, ville, images, statut, quantite').in('statut', ['actif', 'reserve']).eq('categorie', slug)
+      let q = supabase.from('produits').select('id, titre, prix, devise, categorie, marque, ville, images, statut, quantite').in('statut', ['actif', 'reserve']).eq('categorie', slug)
       if (tri === 'recent') q = q.order('created_at', { ascending: false })
       else if (tri === 'prix_asc') q = q.order('prix', { ascending: true })
       else if (tri === 'prix_desc') q = q.order('prix', { ascending: false })
@@ -51,7 +51,7 @@ export default function Categorie() {
         <div className="container" style={{ padding: '20px 0 40px' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
             <select value={tri} onChange={e => setTri(e.target.value)} aria-label="Trier"
-              style={{ padding: '9px 14px', border: '1.5px solid var(--border)', borderRadius: 8, fontSize: 14, fontFamily: 'inherit', outline: 'none', background: 'white', cursor: 'pointer' }}>
+              style={{ padding: '9px 14px', border: '1.5px solid var(--border)', borderRadius: 8, fontSize: 14, fontFamily: 'inherit', outline: 'none', background: 'var(--white)', cursor: 'pointer' }}>
               <option value="recent">Plus récentes</option>
               <option value="prix_asc">Prix croissant</option>
               <option value="prix_desc">Prix décroissant</option>

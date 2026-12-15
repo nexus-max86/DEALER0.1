@@ -28,7 +28,7 @@ async function charger(id: string) {
   const extra = await db.from('profiles').select('boutique_description, boutique_banniere').eq('id', id).maybeSingle()
   if (!extra.error && extra.data) boutique = { ...boutique, ...extra.data }
   const { data: annonces } = await db.from('produits')
-    .select('id, titre, prix, categorie, marque, ville, images, statut, quantite, vendus')
+    .select('id, titre, prix, devise, categorie, marque, ville, images, statut, quantite, vendus')
     .eq('vendeur_id', id).in('statut', ['actif', 'reserve']).order('created_at', { ascending: false }).limit(120)
   return { boutique, annonces: (annonces || []) as (ProduitResume & { vendus?: number | null })[] }
 }

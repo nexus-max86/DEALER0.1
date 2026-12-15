@@ -33,7 +33,7 @@ async function charger() {
   const db = clientServeur()
   const { data } = await db
     .from('produits')
-    .select('id, titre, prix, categorie, marque, ville, images, statut, quantite, vendeur_id')
+    .select('id, titre, prix, devise, categorie, marque, ville, images, statut, quantite, vendeur_id')
     .in('statut', ['actif', 'reserve'])
     .order('created_at', { ascending: false })
     .limit(40)
@@ -56,9 +56,6 @@ export default async function Home() {
   const avecPhoto = produits.filter(p => p.images && p.images.length > 0)
   const aLaUne = avecPhoto.slice(0, 8)
   const dernieres = produits.slice(0, 12)
-  // Vendeurs à suivre : boutiques et vérifiés d'abord, puis ceux qui ont une photo
-  const rang = (v: Vendeur) => (badgesDe(v).pro ? 4 : 0) + (badgesDe(v).verifie ? 2 : 0) + (v.avatar_url ? 1 : 0)
-  const aSuivre = [...vendeurs.values()].sort((x, y) => rang(y) - rang(x)).slice(0, 12)
   const nbAnnonces = (id: string) => produits.filter(p => p.vendeur_id === id).length
 
   return (
@@ -73,49 +70,25 @@ export default async function Home() {
             <div className="accueil-hero-contenu">
               <div className="rangee-pilules" style={{ marginBottom: 14 }}>
                 <span className="pilule pilule-live">Lubumbashi</span>
-                <span className="pilule pilule-sombre">Étudiants</span>
-                <span className="pilule pilule-sombre">Mobile money</span>
               </div>
-              <h1 className="titre-affiche">Vends ce qui<br />dort chez toi</h1>
+              <h1 className="titre-affiche" style={{ fontSize: 'clamp(30px, 8.2vw, 60px)' }}>Achète et vends<br />près de chez toi</h1>
               <p style={{ fontSize: 16, lineHeight: 1.55, maxWidth: 480, color: 'rgba(255,255,255,0.86)', margin: '14px 0 22px' }}>
-                Un livre de cours, un téléphone, une paire de baskets : en ligne en 2 minutes, payé par mobile money.
+                Publie ton article en 2 minutes avec tes photos. Les acheteurs t’écrivent sur DEALER et peuvent te payer par mobile money.
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <a href="/sell" className="bouton" style={{ background: 'white', color: 'var(--text)', borderRadius: 16, padding: '14px 22px' }}><Icone nom="plus" taille={18} epaisseur={2.4} /> Vendre un article</a>
+                <a href="/sell" className="bouton" style={{ background: 'var(--white)', color: 'var(--text)', borderRadius: 16, padding: '14px 22px' }}><Icone nom="plus" taille={18} epaisseur={2.4} /> Vendre un article</a>
                 <a href="#annonces" className="bouton" style={{ background: 'rgba(255,255,255,0.12)', color: 'white', borderColor: 'rgba(255,255,255,0.3)', borderRadius: 16, padding: '14px 22px' }}>Voir les annonces</a>
               </div>
             </div>
             <p style={{ position: 'absolute', zIndex: 1, right: 16, top: 14, fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>{PHOTO_ACCUEIL.credit}</p>
           </section>
 
-          {/* VENDEURS */}
-          {aSuivre.length > 0 && (
-            <section className="bloc">
-              <div className="entete-section"><h2>Vendeurs <span>du moment</span></h2></div>
-              <div className="defile" style={{ gap: 8 }}>
-                {aSuivre.map(v => {
-                  const b = badgesDe(v)
-                  const lien = b.pro && v.boutique_nom ? '/boutique/' + v.id : '/profile/' + v.id
-                  return (
-                    <a key={v.id} href={lien} className="vendeur-rond">
-                      <span className={'vendeur-rond-photo' + (b.pro ? ' boutique' : b.verifie ? ' verifie' : '')}>
-                        <Avatar url={v.avatar_url} nom={v.prenom} taille={60} />
-                        <span className="vendeur-rond-point" aria-hidden="true" />
-                      </span>
-                      <span className="vendeur-rond-nom">{nomVendeur(v)}</span>
-                    </a>
-                  )
-                })}
-              </div>
-            </section>
-          )}
-
           {/* CATEGORIES */}
           <section className="bloc">
             <div className="entete-section"><h2>Catégories</h2><a href="/search">Tout voir</a></div>
             <div className="defile">
               {CATEGORIES.filter(cat => cat.slug !== 'autre').map(cat => (
-                <a key={cat.slug} href={'/category/' + cat.slug} className={'tuile-cat' + (cat.slug === 'livres' || cat.slug === 'fournitures' ? ' etudiant' : '')}>
+                <a key={cat.slug} href={'/category/' + cat.slug} className="tuile-cat">
                   <img src={photo(cat.photo, 320, 420)} alt="" loading="lazy" />
                   <span>{cat.label}</span>
                 </a>
@@ -145,7 +118,7 @@ export default async function Home() {
                       <span className="une-bas">
                         <span className="titre-affiche une-titre">{p.titre}</span>
                         <span className="une-meta">
-                          <span className="pilule pilule-live">{statutDe(p.statut) === 'reserve' ? 'Réservé' : prixAffiche(p.prix)}</span>
+                          <span className="pilule pilule-live">{statutDe(p.statut) === 'reserve' ? 'Réservé' : prixAffiche(p.prix, p.devise)}</span>
                           <span>{c?.label || 'Annonce'}</span>
                         </span>
                       </span>
@@ -209,14 +182,14 @@ export default async function Home() {
         </div>
 
         {/* CTA */}
-        <section style={{ background: 'var(--text)', padding: '56px 16px', color: 'white' }}>
+        <section style={{ background: 'var(--encre)', padding: '56px 16px', color: 'white' }}>
           <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
             <div>
               <p className="titre-affiche" style={{ fontSize: 'clamp(34px, 7vw, 56px)' }}>Une boutique ?<br /><span style={{ color: '#5DC8D1' }}>Ouvre-la ici.</span></p>
               <p style={{ color: 'rgba(255,255,255,0.75)', marginTop: 14, fontSize: 15.5, maxWidth: 460, lineHeight: 1.6 }}>Tu vends déjà ? Ta boutique en ligne, avec tes rayons, ta bannière et tes statistiques.</p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <a href="/offres" className="bouton" style={{ background: 'white', color: 'var(--text)', borderRadius: 16 }}>Voir les formules</a>
+              <a href="/offres" className="bouton" style={{ background: 'var(--white)', color: 'var(--text)', borderRadius: 16 }}>Voir les formules</a>
               <a href="/auth?mode=inscription&next=/sell" className="bouton" style={{ border: '1.5px solid rgba(255,255,255,0.35)', color: 'white', borderRadius: 16 }}>Créer mon compte</a>
             </div>
           </div>

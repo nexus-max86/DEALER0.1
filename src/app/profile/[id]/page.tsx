@@ -18,7 +18,7 @@ async function charger(id: string) {
   if (!profil) return null
   const [{ data: annonces }, { data: avis, count }] = await Promise.all([
     db.from('produits')
-      .select('id, titre, prix, categorie, marque, ville, images, statut, quantite, vendus')
+      .select('id, titre, prix, devise, categorie, marque, ville, images, statut, quantite, vendus')
       .eq('vendeur_id', id).neq('statut', 'suspendu').order('created_at', { ascending: false }).limit(60),
     db.from('avis').select('note, commentaire, auteur_id', { count: 'exact' }).eq('vendeur_id', id).not('commentaire', 'is', null)
       .order('created_at', { ascending: false }).limit(1),
@@ -74,7 +74,7 @@ export default async function ProfilPublic({ params }: Props) {
             photos={enVente.filter(a => a.images?.[0]).slice(0, 12).map(a => ({ id: a.id, image: a.images![0], titre: a.titre }))}
             avis={avis}
             retour="/"
-            boutonDroite={<a href={'/messages/' + profil.id} className="bouton-noir" style={{ background: 'white', color: 'var(--text)' }}><Icone nom="message" taille={16} /> Écrire</a>}
+            boutonDroite={<a href={'/messages/' + profil.id} className="bouton-noir" style={{ background: 'var(--white)', color: 'var(--text)' }}><Icone nom="message" taille={16} /> Écrire</a>}
             actions={numero ? <a href={'https://wa.me/' + numero} target="_blank" rel="noopener noreferrer" className="rond" aria-label="WhatsApp" style={{ border: 'none' }}><Icone nom="whatsapp" taille={18} /></a> : undefined}
           />
 

@@ -53,9 +53,17 @@ export function numeroWhatsApp(tel: string | null | undefined): string | null {
   return n.length >= 10 && n.length <= 15 ? n : null
 }
 
-export function prixAffiche(prix: number | string | null | undefined) {
+// Monnaies acceptées : le dollar et le franc congolais (FC). Le vendeur choisit pour chaque annonce.
+export type Devise = 'USD' | 'CDF'
+export const DEVISES: { code: Devise; symbole: string; label: string }[] = [
+  { code: 'USD', symbole: '$', label: 'Dollar ($)' },
+  { code: 'CDF', symbole: 'FC', label: 'Franc congolais (FC)' },
+]
+
+export function prixAffiche(prix: number | string | null | undefined, devise?: string | null) {
   const n = Number(prix)
   if (!isFinite(n)) return ''
+  if (devise === 'CDF') return Math.round(n).toLocaleString('fr-FR') + ' FC'
   return n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' $'
 }
 

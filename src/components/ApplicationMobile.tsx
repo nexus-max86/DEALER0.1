@@ -76,7 +76,7 @@ export default function ApplicationMobile() {
 
   return (
     <div role="dialog" aria-label="Installer DEALER" className="cookie-banner" style={{ position: 'fixed', left: 12, right: 12, zIndex: 190 }}>
-      <div style={{ maxWidth: 520, margin: '0 auto', background: 'white', border: '1px solid var(--border)', borderRadius: 16, padding: '12px 12px 12px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 10px 30px rgba(0,39,48,0.18)' }}>
+      <div style={{ maxWidth: 520, margin: '0 auto', background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 16, padding: '12px 12px 12px 14px', display: 'flex', alignItems: 'center', gap: 12, boxShadow: '0 10px 30px rgba(0,39,48,0.18)' }}>
         <img src="/icons/icon-192.png" alt="" width={44} height={44} style={{ borderRadius: 11, flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--text)' }}>Installe DEALER sur ton téléphone</p>

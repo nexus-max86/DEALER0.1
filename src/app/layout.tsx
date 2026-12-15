@@ -30,11 +30,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet" />
+        {/* Thème choisi dans Paramètres, appliqué avant l'affichage pour éviter un flash blanc */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('dealer-theme');if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'jour';if(t==='sombre')document.documentElement.setAttribute('data-theme','sombre')}catch(e){}" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
           '@context': 'https://schema.org',
           '@type': 'LocalBusiness',

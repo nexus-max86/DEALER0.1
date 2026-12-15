@@ -25,7 +25,7 @@ export default function AdminLogin() {
 
   return (
     <main style={{ minHeight: '100vh', background: '#001820', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ background: 'white', borderRadius: 16, padding: 40, width: '100%', maxWidth: 400 }}>
+      <div style={{ background: 'var(--white)', borderRadius: 16, padding: 40, width: '100%', maxWidth: 400 }}>
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <span style={{ display: 'inline-flex', width: 56, height: 56, borderRadius: 16, background: '#E6F4F5', color: '#007782', alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}><Icone nom="bouclier" taille={28} /></span>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F172A' }}>Admin DEALER</h1>

@@ -28,7 +28,7 @@ export default function Search() {
     setLoading(true)
     let q = supabase
       .from('produits')
-      .select('id, titre, prix, categorie, marque, ville, images, statut, quantite', { count: 'exact' })
+      .select('id, titre, prix, devise, categorie, marque, ville, images, statut, quantite', { count: 'exact' })
       .in('statut', ['actif', 'reserve'])
 
     // Les virgules et parenthèses casseraient le filtre : on les retire
@@ -76,7 +76,7 @@ export default function Search() {
     setTri('recent')
   }
 
-  const inputStyle = { width: '100%', padding: '9px 12px', border: '1.5px solid var(--border)', borderRadius: 8, fontSize: 14, fontFamily: 'inherit', outline: 'none', background: 'white' } as React.CSSProperties
+  const inputStyle = { width: '100%', padding: '9px 12px', border: '1.5px solid var(--border)', borderRadius: 8, fontSize: 14, fontFamily: 'inherit', outline: 'none', background: 'var(--white)' } as React.CSSProperties
 
   return (
     <>
