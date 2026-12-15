@@ -73,11 +73,11 @@ export default async function PageBoutique({ params, searchParams }: Props) {
         <div className="container">
           <div className="boutique-tete">
             <div className="boutique-logo"><Avatar url={b.avatar_url} nom={b.boutique_nom} taille={100} /></div>
-            <div style={{ flex: 1, minWidth: 220, paddingBottom: 4 }}>
+            <div className="boutique-nom">
               <p className="surtitre" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--cuivre)' }}><Icone nom="boutique" taille={15} /> Boutique</p>
               <h1 style={{ fontSize: 'clamp(30px, 6vw, 44px)', fontWeight: 800, lineHeight: 1.02 }}>{b.boutique_nom}</h1>
             </div>
-            <div style={{ display: 'flex', gap: 8, paddingBottom: 4 }}>
+            <div className="boutique-actions">
               <a href={'/messages/' + b.id} className="bouton bouton-principal" style={{ borderRadius: 14 }}><Icone nom="message" taille={18} /> Écrire</a>
               {numero && <a href={'https://wa.me/' + numero} target="_blank" rel="noopener noreferrer" className="rond" aria-label="WhatsApp"><Icone nom="whatsapp" taille={19} /></a>}
             </div>

@@ -489,9 +489,12 @@ button { font-family: inherit; }
 .boutique-banniere { position: relative; height: 220px; border-radius: 0 0 30px 30px; overflow: hidden; background: #0E2A30; }
 .boutique-banniere img { width: 100%; height: 100%; object-fit: cover; }
 .boutique-banniere::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,20,26,0.55) 100%); }
-.boutique-tete { display: flex; gap: 16px; align-items: flex-end; margin-top: -54px; position: relative; z-index: 1; flex-wrap: wrap; }
+.boutique-tete { display: flex; gap: 16px; align-items: flex-start; margin-top: -54px; position: relative; z-index: 1; flex-wrap: wrap; }
 .boutique-logo { width: 108px; height: 108px; border-radius: 28px; border: 4px solid white; background: white; overflow: hidden; box-shadow: 0 8px 24px rgba(0,39,48,0.18); flex-shrink: 0; }
 .boutique-logo > * { width: 100% !important; height: 100% !important; border-radius: 0 !important; font-size: 44px !important; }
+.boutique-nom { flex: 1; min-width: 180px; padding-top: 64px; }
+.boutique-actions { display: flex; gap: 8px; }
+@media (min-width: 769px) { .boutique-actions { padding-top: 70px; } }
 .rayons { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; }
 .rayons::-webkit-scrollbar { display: none; }
 .rayons a { flex-shrink: 0; }
