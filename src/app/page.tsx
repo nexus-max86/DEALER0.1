@@ -16,17 +16,6 @@ export const metadata: Metadata = {
 // Les nouvelles annonces apparaissent immédiatement
 export const dynamic = 'force-dynamic'
 
-const faqItems = [
-  { q: 'Comment vendre sur DEALER ?', r: 'Crée ton compte gratuit, touche « Vendre », ajoute les photos de ton article, son prix et la quantité disponible, puis publie. Ça prend 2 minutes.' },
-  { q: 'Est-ce que DEALER est gratuit ?', r: 'Oui pour les particuliers : créer un compte et publier jusqu’à 10 annonces sont gratuits. Les commerçants peuvent ouvrir une boutique en ligne avec l’abonnement Vendeur Pro.' },
-  { q: 'Comment contacter un vendeur ?', r: 'Ouvre l’annonce, écris ton message et touche « Envoyer le message ». Le vendeur reçoit une notification et te répond dans ta messagerie DEALER. Si le vendeur a ajouté son numéro, WhatsApp est aussi proposé.' },
-  { q: 'Comment savoir si un article est encore disponible ?', r: 'Chaque annonce indique « Disponible », « Réservé » ou « Vendu ». Ajoute l’article à tes favoris : tu reçois une alerte dès que sa disponibilité change.' },
-  { q: 'Comment payer par mobile money ?', r: 'Sur l’annonce, touche « Payer par mobile money » : tu vois le numéro Airtel Money, M-Pesa, Orange Money ou Afrimoney du vendeur. Envoie l’argent, puis confirme ton paiement sur DEALER. Ta position GPS est enregistrée, et celle du vendeur quand il confirme la vente : en cas d’arnaque, l’équipe DEALER sait où chacun se trouvait.' },
-  { q: 'Comment acheter sans risque ?', r: 'Paie par mobile money depuis l’annonce pour garder une trace, privilégie les vendeurs vérifiés et, si tu peux, vérifie l’article avant de payer dans un lieu public.' },
-  { q: 'Comment installer DEALER sur mon téléphone ?', r: 'Sur Android, touche « Installer » quand DEALER te le propose, ou ouvre le menu ⋮ de Chrome puis « Installer l’application ». Sur iPhone, ouvre DEALER dans Safari, touche Partager puis « Sur l’écran d’accueil ». Le guide en images est sur la page « Installer l’appli » (dealer-0-1.vercel.app/installer).' },
-  { q: 'Qui voit mon numéro ?', r: 'Ton numéro WhatsApp est facultatif. Si tu l’ajoutes, il est proposé sur tes annonces aux acheteurs qui préfèrent WhatsApp. Tu peux le retirer à tout moment dans « Mon compte ».' },
-]
-
 type Vendeur = { id: string; prenom: string | null; nom: string | null; avatar_url: string | null; pro_jusqua: string | null; verifie_jusqua: string | null; boutique_nom: string | null }
 
 async function charger() {
@@ -149,92 +138,7 @@ export default async function Home() {
             )}
           </section>
 
-          {/* COMMENT CA MARCHE */}
-          <section className="bloc" style={{ paddingTop: 44 }}>
-            <div className="entete-section"><h2>Vendre <span>en trois gestes</span></h2></div>
-            <div className="etapes-num">
-              {[
-                { titre: 'Photographie', texte: 'À la lumière du jour, sous plusieurs angles. De vraies photos, prises par toi.' },
-                { titre: 'Publie', texte: 'Titre, prix, quantité. L’annonce est en ligne tout de suite, sur l’accueil.' },
-                { titre: 'Encaisse', texte: 'L’acheteur paie par mobile money, tu confirmes la vente. Sa position est enregistrée.' },
-              ].map((e, i) => (
-                <div key={e.titre}>
-                  <b>0{i + 1}</b>
-                  <h3>{e.titre}</h3>
-                  <p>{e.texte}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* FAQ */}
-          <section className="bloc" style={{ paddingTop: 44, paddingBottom: 48, maxWidth: 760 }}>
-            <div className="entete-section"><h2>Questions <span>fréquentes</span></h2><a href="/faq">Toutes</a></div>
-            <div style={{ borderTop: '1px solid var(--border)' }}>
-              {faqItems.map(item => (
-                <details key={item.q} className="faq-ligne">
-                  <summary>{item.q}<span className="rond" aria-hidden="true"><Icone nom="plus" taille={16} epaisseur={2.2} /></span></summary>
-                  <p>{item.r}</p>
-                </details>
-              ))}
-            </div>
-          </section>
         </div>
-
-        {/* CTA */}
-        <section style={{ background: 'var(--encre)', padding: '56px 16px', color: 'white' }}>
-          <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
-            <div>
-              <p className="titre-affiche" style={{ fontSize: 'clamp(34px, 7vw, 56px)' }}>Une boutique ?<br /><span style={{ color: '#5DC8D1' }}>Ouvre-la ici.</span></p>
-              <p style={{ color: 'rgba(255,255,255,0.75)', marginTop: 14, fontSize: 15.5, maxWidth: 460, lineHeight: 1.6 }}>Tu vends déjà ? Ta boutique en ligne, avec tes rayons, ta bannière et tes statistiques.</p>
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <a href="/offres" className="bouton" style={{ background: 'var(--white)', color: 'var(--text)', borderRadius: 16 }}>Voir les formules</a>
-              <a href="/auth?mode=inscription&next=/sell" className="bouton" style={{ border: '1.5px solid rgba(255,255,255,0.35)', color: 'white', borderRadius: 16 }}>Créer mon compte</a>
-            </div>
-          </div>
-        </section>
-
-        {/* FOOTER */}
-        <footer style={{ background: '#001820', color: 'rgba(255,255,255,0.6)', padding: '48px 16px 24px' }}>
-          <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 32, marginBottom: 40 }}>
-              <div>
-                <p style={{ color: 'white', fontSize: 20, fontWeight: 800, marginBottom: 12 }}>DEALER</p>
-                <p style={{ fontSize: 13, lineHeight: 1.7 }}>Acheter et vendre à Lubumbashi : particuliers, étudiants et boutiques.</p>
-              </div>
-              <div>
-                <p style={{ color: 'white', fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Navigation</p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {[['/', 'Accueil'], ['/sell', 'Vendre'], ['/search', 'Rechercher'], ['/account', 'Mon compte']].map(([h, l]) => (
-                    <a key={h} href={h} style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>{l}</a>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p style={{ color: 'white', fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Informations</p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {[['/installer', 'Installer l’appli'], ['/faq', 'FAQ'], ['/confidentialite', 'Confidentialité'], ['/rgpd', 'RGPD']].map(([h, l]) => (
-                    <a key={h} href={h} style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>{l}</a>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p style={{ color: 'white', fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Contact</p>
-                <p style={{ fontSize: 13 }}>support@dealer-luba.com</p>
-                <p style={{ fontSize: 13, marginTop: 6 }}>Réponse sous 24h · Lubumbashi, RDC</p>
-              </div>
-            </div>
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 20, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-              <p style={{ fontSize: 12 }}>© 2026 DEALER. Tous droits réservés.</p>
-              <div style={{ display: 'flex', gap: 20, fontSize: 12 }}>
-                <a href="/confidentialite" style={{ color: 'rgba(255,255,255,0.5)' }}>Confidentialité</a>
-                <a href="/rgpd" style={{ color: 'rgba(255,255,255,0.5)' }}>RGPD</a>
-                <a href="/faq" style={{ color: 'rgba(255,255,255,0.5)' }}>FAQ</a>
-              </div>
-            </div>
-          </div>
-        </footer>
       </main>
       <BottomNav />
     </>

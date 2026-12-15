@@ -140,6 +140,12 @@ export default function Offres() {
           </div>
         )}
 
+        <section className="offres-boutique">
+          <p className="titre-affiche" style={{ fontSize: 'clamp(34px, 8vw, 56px)' }}>Une boutique ?<br /><span style={{ color: '#5DC8D1' }}>Ouvre-la ici.</span></p>
+          <p style={{ color: 'rgba(255,255,255,0.75)', marginTop: 12, fontSize: 15.5, maxWidth: 460, lineHeight: 1.6 }}>Tu vends déjà ? Ta boutique en ligne, avec tes rayons, ta bannière et tes statistiques.</p>
+          {pret && !user && <a href="/auth?mode=inscription&next=/offres" className="bouton" style={{ marginTop: 18, background: 'var(--white)', color: 'var(--text)', borderRadius: 16 }}>Créer mon compte</a>}
+        </section>
+
         <div className="choix-periode" role="group" aria-label="Durée">
           <button type="button" aria-pressed={periode === 'mois'} onClick={() => setPeriode('mois')}>1 mois</button>
           <button type="button" aria-pressed={periode === 'an'} onClick={() => setPeriode('an')}>1 an <span className="pastille-eco">2 mois offerts</span></button>
