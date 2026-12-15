@@ -1,7 +1,8 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { supabase, assurerProfil } from '@/lib/supabase'
-import { CATEGORIES, ETATS, VILLES, LIMITE_GRATUITE, badgesDe, estLimiteAnnonces, photo, numeroWhatsApp, prixAffiche } from '@/lib/catalogue'
+import { CATEGORIES, ETATS, VILLES, LIMITE_GRATUITE, OPERATEURS, badgesDe, estLimiteAnnonces, photo, numeroWhatsApp, prixAffiche } from '@/lib/catalogue'
+import { chargerMobileMoney, enregistrerMobileMoney, verifierNumeros, aUnNumero, type MobileMoney } from '@/lib/mobileMoney'
 import Header from '@/components/Header'
 import Icone from '@/components/Icone'
 
@@ -68,6 +69,9 @@ export default function Sell() {
   const [telephone, setTelephone] = useState('')
   const [telephoneInitial, setTelephoneInitial] = useState('')
   const [photos, setPhotos] = useState<Photo[]>([])
+  // Numéros mobile money : demandés une fois au vendeur, pour que les acheteurs le paient depuis l'annonce
+  const [mm, setMm] = useState<MobileMoney>({ titulaire: '' })
+  const [mmDemande, setMmDemande] = useState(false)
   const [loading, setLoading] = useState(false)
   const [progression, setProgression] = useState('')
   const [erreur, setErreur] = useState('')
@@ -90,6 +94,11 @@ export default function Sell() {
         setTelephone(profil.telephone || '')
         setTelephoneInitial(profil.telephone || '')
         if (profil.ville && VILLES.includes(profil.ville)) setVille(profil.ville)
+        const numeros = await chargerMobileMoney(uid)
+        if (numeros !== 'indisponible' && !aUnNumero(numeros)) {
+          setMmDemande(true)
+          setMm({ titulaire: [profil.prenom, profil.nom].filter(Boolean).join(' '), airtel: '', mpesa: '', orange: '', afrimoney: '' })
+        }
       } catch { /* le profil sera recréé à la publication */ }
     })
   }, [])
@@ -134,6 +143,10 @@ export default function Sell() {
     const stock = parseInt(quantite, 10)
     if (!Number.isInteger(stock) || stock < 1) { setErreur('Indique une quantité d’au moins 1.'); return }
     if (telephone.trim() && !numeroWhatsApp(telephone)) { setErreur('Ce numéro WhatsApp n’est pas valide (ex. +243 97 000 0000). Corrige-le ou laisse le champ vide.'); return }
+    if (mmDemande) {
+      const probleme = verifierNumeros(mm)
+      if (probleme) { setErreur(probleme); return }
+    }
 
     setLoading(true)
     const envoyees: string[] = []
@@ -144,6 +157,11 @@ export default function Sell() {
       await assurerProfil(user)
       if (telephone.trim() !== telephoneInitial) {
         await supabase.from('profiles').update({ telephone: telephone.trim() || null }).eq('id', user.id)
+      }
+      if (mmDemande) {
+        const { error: mmErr } = await enregistrerMobileMoney(user.id, mm)
+        if (mmErr) throw new Error('Numéros mobile money non enregistrés : ' + mmErr.message)
+        setMmDemande(false)
       }
 
       const imageUrls: string[] = []
@@ -242,7 +260,7 @@ export default function Sell() {
           <div style={{ marginBottom: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
               <p style={{ fontSize: 14, fontWeight: 600 }}>Étape {etape} sur {total}</p>
-              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{['Photos', 'Catégorie', 'Détails', 'Prix et contact'][etape - 1]}</p>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{['Photos', 'Catégorie', 'Détails', 'Prix et paiement'][etape - 1]}</p>
             </div>
             <div style={{ height: 4, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
               <div style={{ height: '100%', background: 'var(--primary)', borderRadius: 4, width: (etape / total * 100) + '%', transition: 'width 0.3s' }} />
@@ -320,7 +338,7 @@ export default function Sell() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div>
                     <label htmlFor="titre" style={labelStyle}>Titre *</label>
-                    <input id="titre" type="text" value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} placeholder="Ex. : Air Jordan 1 taille 42, très bon état" style={inputStyle} />
+                    <input id="titre" type="text" value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} placeholder="Ex. : Cours d’analyse L1, Air Jordan 1 taille 42…" style={inputStyle} />
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
@@ -354,7 +372,7 @@ export default function Sell() {
 
             {etape === 4 && (
               <div>
-                <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>Prix et contact</h2>
+                <h2 style={{ fontSize: 22, fontWeight: 800, marginBottom: 6 }}>Prix et paiement</h2>
                 <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 20 }}>Les acheteurs t’écrivent sur DEALER et tu reçois une notification.</p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div>
@@ -380,6 +398,25 @@ export default function Sell() {
                     <input id="tel" type="tel" inputMode="tel" autoComplete="tel" value={telephone} onChange={e => setTelephone(e.target.value)} placeholder="+243 97 000 0000" style={inputStyle} />
                     <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 5 }}>Proposé en option aux acheteurs qui préfèrent WhatsApp. Il est enregistré dans ton profil.</p>
                   </div>
+
+                  {mmDemande && (
+                    <fieldset style={{ border: '1.5px solid var(--text)', borderRadius: 16, padding: 16, display: 'grid', gap: 12 }}>
+                      <legend style={{ fontWeight: 800, fontSize: 15, padding: '0 6px' }}>Comment veux-tu être payé ? *</legend>
+                      <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: -4 }}>Ajoute au moins un numéro mobile money : les acheteurs te paient directement depuis l’annonce. Demandé une seule fois, modifiable dans « Mon compte ».</p>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                        {OPERATEURS.map(o => (
+                          <div key={o.code}>
+                            <label htmlFor={'mm-' + o.code} style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: o.couleur }} />{o.court}</label>
+                            <input id={'mm-' + o.code} type="tel" inputMode="tel" placeholder="+243 …" value={mm[o.code] || ''} onChange={e => setMm({ ...mm, [o.code]: e.target.value })} style={inputStyle} />
+                          </div>
+                        ))}
+                      </div>
+                      <div>
+                        <label htmlFor="mm-titulaire" style={labelStyle}>Nom du titulaire du compte</label>
+                        <input id="mm-titulaire" maxLength={80} value={mm.titulaire || ''} onChange={e => setMm({ ...mm, titulaire: e.target.value })} style={inputStyle} />
+                      </div>
+                    </fieldset>
+                  )}
 
                   <div style={{ background: 'var(--surface)', borderRadius: 10, padding: 14 }}>
                     <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>Aperçu de ton annonce</p>

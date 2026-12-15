@@ -50,7 +50,7 @@ export default function Favorites() {
               <a href="/#annonces" className="bouton bouton-principal">Voir les annonces</a>
             </div>
           )}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 16 }}>
+          <div className="grille-annonces">
             {favoris.map(f => (
               <div key={f.id} style={{ position: 'relative' }}>
                 <CarteProduit p={f.produits!} />

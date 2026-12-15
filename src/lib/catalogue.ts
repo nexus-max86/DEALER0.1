@@ -11,14 +11,16 @@ export function photo(id: string, largeur = 800, hauteur?: number) {
 
 export type Categorie = { slug: string; label: string; icon: string; photo: string }
 
+// DEALER vise d'abord les étudiants : livres et fournitures passent devant.
 export const CATEGORIES: Categorie[] = [
+  { slug: 'livres', label: 'Livres & ouvrages', icon: '📚', photo: 'photo-1524995997946-a1c2e315a42f' },
+  { slug: 'fournitures', label: 'Fournitures', icon: '✏️', photo: 'photo-1503676260728-1c00da094a0b' },
   { slug: 'chaussures', label: 'Chaussures', icon: '👟', photo: 'photo-1552346154-21d32810aba3' },
   { slug: 'vetements', label: 'Vêtements', icon: '👕', photo: 'photo-1489987707025-afc232f7ea0f' },
   { slug: 'telephones', label: 'Téléphones', icon: '📱', photo: 'photo-1523206489230-c012c64b2b48' },
   { slug: 'beaute', label: 'Beauté', icon: '💄', photo: 'photo-1522335789203-aabd1fc54bc9' },
   { slug: 'electronique', label: 'Électronique', icon: '💻', photo: 'photo-1496181133206-80ce9b88a853' },
   { slug: 'automobile', label: 'Automobile', icon: '🚗', photo: 'photo-1547245324-d777c6f05e80' },
-  { slug: 'maison', label: 'Maison', icon: '🏠', photo: 'photo-1550581190-9c1c48d21d6c' },
   { slug: 'sport', label: 'Sport', icon: '⚽', photo: 'photo-1579952363873-27f3bade9f55' },
   { slug: 'autre', label: 'Autre', icon: '📦', photo: 'photo-1483985988355-763728e1935b' },
 ]
@@ -124,12 +126,29 @@ export function badgesDe(p: AvecBadges) {
 }
 
 export const OPERATEURS = [
-  { code: 'mpesa', label: 'M-Pesa (Vodacom)', couleur: '#E60000' },
-  { code: 'orange', label: 'Orange Money', couleur: '#FF7900' },
-  { code: 'airtel', label: 'Airtel Money', couleur: '#ED1C24' },
-  { code: 'afrimoney', label: 'Afrimoney (Africell)', couleur: '#5B2A86' },
+  { code: 'airtel', label: 'Airtel Money', court: 'Airtel', couleur: '#ED1C24' },
+  { code: 'mpesa', label: 'M-Pesa (Vodacom)', court: 'M-Pesa', couleur: '#E60000' },
+  { code: 'orange', label: 'Orange Money', court: 'Orange', couleur: '#FF7900' },
+  { code: 'afrimoney', label: 'Afrimoney (Africell)', court: 'Afrimoney', couleur: '#5B2A86' },
 ] as const
 export type CodeOperateur = typeof OPERATEURS[number]['code']
+
+// Statistiques réservées aux abonnés (Vendeur Pro ou Vendeur vérifié)
+export function estAbonne(p: AvecBadges) {
+  const b = badgesDe(p)
+  return b.pro || b.verifie
+}
+
+// Pseudo affiché sous le nom : @prenom_nom, sans accents
+export function pseudoDe(p: { prenom?: string | null; nom?: string | null } | null | undefined) {
+  const brut = [p?.prenom, p?.nom].filter(Boolean).join('_') || 'membre'
+  return '@' + brut.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24)
+}
+
+export function lienCarte(lat: number | null | undefined, lng: number | null | undefined) {
+  if (lat == null || lng == null) return null
+  return 'https://www.google.com/maps?q=' + lat.toFixed(6) + ',' + lng.toFixed(6)
+}
 
 export function dateLongue(iso: string | null | undefined) {
   if (!iso) return ''

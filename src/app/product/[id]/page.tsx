@@ -6,6 +6,7 @@ import BottomNav from '@/components/BottomNav'
 import Galerie from '@/components/Galerie'
 import CarteProduit, { type ProduitResume } from '@/components/CarteProduit'
 import ActionsAnnonce from '@/components/ActionsAnnonce'
+import AchatMobileMoney from '@/components/AchatMobileMoney'
 import BadgeStatut from '@/components/BadgeStatut'
 import Avatar from '@/components/Avatar'
 import Icone from '@/components/Icone'
@@ -86,14 +87,16 @@ export default async function PageProduit({ params }: Props) {
             <div>
               <div style={{ marginBottom: 12 }}><BadgeStatut statut={p.statut} quantite={p.quantite} /></div>
               <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-                {c && <span style={{ background: 'var(--primary-light)', color: 'var(--primary)', fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>{c.label}</span>}
-                {p.etat && <span style={{ background: '#FEF3C7', color: '#92400E', fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 6 }}>{p.etat}</span>}
+                {c && <a href={'/category/' + c.slug} className="pilule">{c.label}</a>}
+                {p.etat && <span className="pilule">{p.etat}</span>}
+                {p.marque && <span className="pilule">{p.marque}</span>}
 
               </div>
-              <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 8, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{p.titre}</h1>
-              <p style={{ fontSize: 32, fontWeight: 800, marginBottom: 4 }}>{prixAffiche(p.prix)}</p>
+              <h1 style={{ fontSize: 'clamp(28px, 5vw, 38px)', fontWeight: 800, marginBottom: 10, lineHeight: 1.05, overflowWrap: 'anywhere' }}>{p.titre}</h1>
+              <p style={{ fontFamily: "'Inter Tight', Inter, sans-serif", fontSize: 36, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 4 }}>{prixAffiche(p.prix)}</p>
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 20, display: 'flex', alignItems: 'center', gap: 6 }}><Icone nom="lieu" taille={16} /> {p.ville || 'Lubumbashi'}, publiée {datePublication(p.created_at)}</p>
 
+              {statut !== 'vendu' && <AchatMobileMoney produit={{ id: p.id, titre: p.titre, prix: Number(p.prix), vendeur_id: p.vendeur_id, quantite: p.quantite }} />}
               <ActionsAnnonce lien={lien} prenomVendeur={vendeur?.prenom || 'le vendeur'} telephoneVendeur={vendeur?.telephone || null}
                 produit={{ id: p.id, titre: p.titre, prix: p.prix, vendeur_id: p.vendeur_id, statut: p.statut, quantite: p.quantite, vendus: p.vendus, vues: p.vues }} />
               <a href={'https://wa.me/?text=' + encodeURIComponent(p.titre + ', ' + prixAffiche(p.prix) + ' sur DEALER : ' + lien)} target="_blank" rel="noopener noreferrer"
@@ -102,17 +105,17 @@ export default async function PageProduit({ params }: Props) {
               </a>
 
               {p.description && (
-                <div className="card" style={{ padding: 20, marginBottom: 16 }}>
-                  <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>Description</h2>
+                <div className="card" style={{ padding: 20, marginBottom: 16, borderRadius: 22 }}>
+                  <h2 style={{ fontSize: 17, fontWeight: 800, marginBottom: 10 }}>Description</h2>
                   <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.7, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{p.description}</p>
                 </div>
               )}
 
-              <div className="card" style={{ padding: 20, marginBottom: 16 }}>
-                <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 14 }}>Détails</h2>
+              <div className="card" style={{ padding: 20, marginBottom: 16, borderRadius: 22 }}>
+                <h2 style={{ fontSize: 17, fontWeight: 800, marginBottom: 14 }}>Détails</h2>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                   {details.map(([k, v]) => (
-                    <div key={k} style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px' }}>
+                    <div key={k} style={{ background: 'var(--surface)', borderRadius: 14, padding: '10px 12px' }}>
                       <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{k}</p>
                       <p style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>{v}</p>
                     </div>
@@ -120,20 +123,22 @@ export default async function PageProduit({ params }: Props) {
                 </div>
               </div>
 
-              <div className="card" style={{ padding: 20 }}>
+              <div className="card" style={{ padding: 20, borderRadius: 22 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                  <Avatar url={vendeur?.avatar_url} nom={vendeur?.prenom} taille={48} />
+                  <Avatar url={vendeur?.avatar_url} nom={vendeur?.prenom} taille={52} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>{nomVendeur} <BadgesVendeur profil={vendeur} taille="petit" /></p>
                     <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{vendeur?.ville || 'Lubumbashi'}{vendeur?.created_at ? ', membre depuis ' + new Date(vendeur.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : ''}</p>
                   </div>
-                  {vendeur && <a href={'/profile/' + vendeur.id} className="bouton bouton-secondaire" style={{ fontSize: 13, padding: '7px 12px' }}>Son profil</a>}
+                  {vendeur && (badgesDe(vendeur).pro && vendeur.boutique_nom
+                    ? <a href={'/boutique/' + vendeur.id} className="bouton-noir"><Icone nom="boutique" taille={16} /> Boutique</a>
+                    : <a href={'/profile/' + vendeur.id} className="bouton-noir">Son profil</a>)}
                 </div>
                 {vendeur?.bio && <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 12, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{vendeur.bio}</p>}
               </div>
 
               <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 16, lineHeight: 1.6 }}>
-                Conseil : rencontre le vendeur dans un lieu public, vérifie l’article avant de payer et ne paie jamais à l’avance.
+                Conseil : paie par mobile money depuis l’annonce pour garder une trace (ta position et celle du vendeur sont enregistrées), et vérifie l’article dès que tu le reçois.
               </p>
             </div>
           </div>
@@ -141,7 +146,7 @@ export default async function PageProduit({ params }: Props) {
           {similaires && similaires.length > 0 && (
             <section style={{ marginTop: 44 }}>
               <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 18 }}>Dans la même catégorie</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 16 }}>
+              <div className="grille-annonces">
                 {(similaires as ProduitResume[]).map(s => <CarteProduit key={s.id} p={s} />)}
               </div>
             </section>

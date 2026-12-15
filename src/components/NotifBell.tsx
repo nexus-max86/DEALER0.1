@@ -45,11 +45,8 @@ export default function NotifBell({ userId }: { userId: string }) {
     <div ref={boite} style={{ position: 'relative' }}>
       <button type="button" onClick={() => setOpen(!open)} className="entete-lien" aria-expanded={open}
         aria-label={'Notifications' + (count ? ', ' + count + ' non lues' : '')}>
-        <span style={{ position: 'relative', display: 'inline-flex' }}>
-          <Icone nom="cloche" />
-          {count > 0 && <span className="pastille">{count > 9 ? '9+' : count}</span>}
-        </span>
-        <span className="desktop-only">Alertes</span>
+        <Icone nom="cloche" />
+        {count > 0 && <span className="pastille">{count > 9 ? '9+' : count}</span>}
       </button>
 
       {open && (
@@ -67,7 +64,7 @@ export default function NotifBell({ userId }: { userId: string }) {
               {notifs.map(n => (
                 <button key={n.id} type="button" onClick={() => ouvrir(n)} className="notif-ligne" style={{ background: n.lu ? 'white' : 'var(--primary-light)' }}>
                   <span className="notif-icone" style={{ color: n.type === 'message' ? 'var(--primary)' : 'var(--cuivre)' }}>
-                    <Icone nom={n.type === 'message' ? 'message' : n.type === 'moderation' ? 'bouclier' : 'etiquette'} taille={18} />
+                    <Icone nom={n.type === 'message' ? 'message' : n.type === 'moderation' ? 'bouclier' : n.type === 'commande' ? 'portefeuille' : 'etiquette'} taille={18} />
                   </span>
                   <span style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
                     <span style={{ display: 'block', fontSize: 14, fontWeight: n.lu ? 500 : 700, color: 'var(--text)' }}>{n.titre}</span>

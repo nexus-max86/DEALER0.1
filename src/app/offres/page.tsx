@@ -4,8 +4,8 @@ import BottomNav from '@/components/BottomNav'
 import Offres from './Offres'
 
 export const metadata: Metadata = {
-  title: 'Badges Vendeur Pro et Vendeur vérifié',
-  description: 'Vends plus sur DEALER : badge Pro, annonces illimitées, nom de boutique et badge Vérifié. Paiement par mobile money.',
+  title: 'Formules : particulier, boutique, vendeur vérifié',
+  description: 'Particulier gratuit, boutique en ligne pour les commerçants, badge Vendeur vérifié. Statistiques incluses dans les formules payantes. Paiement par mobile money.',
 }
 
 export default function PageOffres() {

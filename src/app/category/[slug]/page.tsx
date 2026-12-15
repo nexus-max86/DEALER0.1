@@ -71,7 +71,7 @@ export default function Categorie() {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 16 }}>
+          <div className="grille-annonces">
             {produits.map(p => <CarteProduit key={p.id} p={p} />)}
           </div>
         </div>

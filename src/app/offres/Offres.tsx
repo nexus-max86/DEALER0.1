@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, assurerProfil } from '@/lib/supabase'
 import { useUtilisateur } from '@/lib/useCompte'
-import { redimensionner } from '@/lib/images'
 import { OPERATEURS, LIMITE_GRATUITE, badgesDe, dateLongue, prixAffiche, type CodeOperateur } from '@/lib/catalogue'
 import Icone from '@/components/Icone'
 
@@ -12,30 +11,43 @@ type Paiement = { id: string; offre: string; montant: number; reference: string;
 
 const AVANTAGES = {
   pro: {
-    titre: 'Vendeur Pro',
-    accroche: 'Pour les boutiques et les revendeurs',
-    icone: 'etoile',
+    titre: 'Boutique',
+    sous: 'Vendeur Pro',
+    accroche: 'Pour les commerçants qui ont déjà une activité',
+    icone: 'boutique',
     couleur: '#8A4513',
     fond: '#F8E6D6',
     liste: [
-      'Badge « Pro » sur ton profil et tes annonces',
-      'Annonces illimitées (gratuit : ' + LIMITE_GRATUITE + ' annonces actives)',
-      'Le nom de ta boutique affiché à la place de ton nom',
+      'Ta boutique en ligne : bannière, logo, description',
+      'Tes articles rangés en rayons, sur toutes les catégories',
+      'Annonces illimitées (gratuit : ' + LIMITE_GRATUITE + ')',
+      'Statistiques : vues, messages, ventes, taux de contact',
+      'Badge « Pro » et mise en avant dans « Vendeurs du moment »',
     ],
   },
   verifie: {
-    titre: 'Vendeur vérifié',
-    accroche: 'Pour inspirer confiance aux acheteurs',
+    titre: 'Vérifié',
+    sous: 'Vendeur vérifié',
+    accroche: 'Pour vendre plus vite en inspirant confiance',
     icone: 'bouclier',
     couleur: '#166534',
     fond: '#DCFCE7',
     liste: [
       'Badge « Vérifié » sur ton profil et tes annonces',
-      'Ta pièce d’identité est contrôlée par l’équipe DEALER',
-      'Les acheteurs te contactent plus facilement',
+      'Ton numéro mobile money contrôlé par l’équipe DEALER',
+      'Statistiques : vues, messages, ventes, taux de contact',
+      'Mis en avant dans « Vendeurs du moment » sur l’accueil',
+      'Aucune pièce d’identité à envoyer',
     ],
   },
 } as const
+
+const GRATUIT = [
+  'Jusqu’à ' + LIMITE_GRATUITE + ' annonces actives',
+  'Messagerie et alertes de disponibilité',
+  'Paiement par mobile money avec position GPS',
+  'Idéal pour vendre un livre, un téléphone, un habit…',
+]
 
 export default function Offres() {
   const { user, pret } = useUtilisateur()
@@ -48,7 +60,6 @@ export default function Offres() {
   const [operateur, setOperateur] = useState<CodeOperateur | ''>('')
   const [numeroPayeur, setNumeroPayeur] = useState('')
   const [transaction, setTransaction] = useState('')
-  const [piece, setPiece] = useState<File | null>(null)
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState('')
   const [confirme, setConfirme] = useState<Paiement | null>(null)
@@ -95,28 +106,19 @@ export default function Offres() {
     const numero = numeroPayeur.replace(/[^\d+]/g, '')
     if (!operateur) { setErreur('Choisis l’opérateur avec lequel tu as payé.'); return }
     if (numero.length < 9) { setErreur('Indique le numéro qui a envoyé l’argent.'); return }
-    if (choix.badge === 'verifie' && !piece) { setErreur('Ajoute une photo de ta pièce d’identité.'); return }
     setEnvoi(true); setErreur('')
     try {
       await assurerProfil(user).catch(() => {})
-      let chemin: string | null = null
-      if (choix.badge === 'verifie' && piece) {
-        const blob = await redimensionner(piece, 1600)
-        chemin = user.id + '/' + Date.now() + '.jpg'
-        const { error } = await supabase.storage.from('verifications').upload(chemin, blob, { contentType: 'image/jpeg' })
-        if (error) throw new Error('piece')
-      }
       const { data, error } = await supabase.from('paiements')
-        .insert({ offre: choix.code, operateur, numero_payeur: numero, transaction_id: transaction.trim() || null, piece_identite: chemin })
+        .insert({ offre: choix.code, operateur, numero_payeur: numero, transaction_id: transaction.trim() || null })
         .select('id, offre, montant, reference, statut, motif_refus, created_at').single()
       if (error || !data) throw new Error(error?.message || 'paiement')
       setConfirme(data as Paiement)
-      setChoix(null); setTransaction(''); setPiece(null)
+      setChoix(null); setTransaction('')
       setTimeout(() => document.getElementById('paiement')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
     } catch (err) {
       const m = err instanceof Error ? err.message : ''
-      setErreur(m === 'piece' ? 'La photo de la pièce d’identité n’a pas pu être envoyée. Choisis une photo JPG ou PNG.'
-        : m.includes('3 paiements') ? 'Tu as déjà 3 paiements en attente : attends leur validation.'
+      setErreur(m.includes('3 paiements') ? 'Tu as déjà 3 paiements en attente : attends leur validation.'
         : 'Envoi impossible. Vérifie ta connexion, puis réessaie.')
     }
     setEnvoi(false)
@@ -124,17 +126,17 @@ export default function Offres() {
 
   return (
     <main style={{ background: 'var(--surface)', minHeight: '100vh', padding: '24px 16px 96px' }}>
-      <div style={{ maxWidth: 920, margin: '0 auto' }}>
-        <h1 className="titre-section" style={{ fontSize: 28 }}>Vends plus avec les badges DEALER</h1>
-        <p style={{ color: 'var(--text-secondary)', marginTop: 6, marginBottom: 18, lineHeight: 1.6 }}>
-          Publier reste gratuit. Les badges rendent tes annonces plus visibles et plus rassurantes. Paiement par mobile money.
+      <div style={{ maxWidth: 1040, margin: '0 auto' }}>
+        <h1 style={{ fontSize: 'clamp(34px, 7vw, 52px)', fontWeight: 800, lineHeight: 1.02 }}>Particulier ou boutique,<br /><span style={{ color: 'var(--text-secondary)' }}>choisis ta formule</span></h1>
+        <p style={{ color: 'var(--text-secondary)', marginTop: 10, marginBottom: 20, lineHeight: 1.6, maxWidth: 640 }}>
+          Tu veux juste vendre quelques articles pour un petit revenu ? Reste gratuit. Tu as déjà une activité commerciale ? Ouvre ta boutique en ligne. Paiement par mobile money.
         </p>
 
         {pret && user && (badges.pro || badges.verifie) && (
-          <div className="carte" style={{ padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 14 }}>
-            {badges.pro && <span><strong>Vendeur Pro</strong> actif jusqu’au {dateLongue(profil?.pro_jusqua)}</span>}
+          <div className="carte" style={{ padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 14, borderRadius: 16 }}>
+            {badges.pro && <span><strong>Boutique</strong> active jusqu’au {dateLongue(profil?.pro_jusqua)}</span>}
             {badges.verifie && <span><strong>Vendeur vérifié</strong> actif jusqu’au {dateLongue(profil?.verifie_jusqua)}</span>}
-            <span style={{ color: 'var(--text-secondary)' }}>Un nouveau paiement prolonge ton badge.</span>
+            <span style={{ color: 'var(--text-secondary)' }}>Un nouveau paiement prolonge ta formule.</span>
           </div>
         )}
 
@@ -143,32 +145,49 @@ export default function Offres() {
           <button type="button" aria-pressed={periode === 'an'} onClick={() => setPeriode('an')}>1 an <span className="pastille-eco">2 mois offerts</span></button>
         </div>
 
-        <div className="grille-offres">
+        <div className="formules">
+          <section className="formule">
+            <span className="stat-icone" style={{ width: 44, height: 44, borderRadius: 14 }}><Icone nom="utilisateur" taille={22} /></span>
+            <p className="surtitre" style={{ marginTop: 6 }}>Particulier</p>
+            <h2 className="formule-nom">Gratuit</h2>
+            <p className="formule-aide">Pour vendre de temps en temps et se faire un petit revenu</p>
+            <p style={{ margin: '14px 0 2px' }}><span style={{ fontFamily: "'Inter Tight', Inter, sans-serif", fontSize: 38, fontWeight: 800 }}>0 $</span></p>
+            <p style={{ minHeight: 20 }} />
+            <ul>
+              {GRATUIT.map(l => <li key={l}><Icone nom="verifie" taille={18} epaisseur={2.4} style={{ color: 'var(--primary)', marginTop: 1 }} /> {l}</li>)}
+              <li style={{ color: 'var(--text-secondary)' }}><Icone nom="fermer" taille={18} epaisseur={2.2} style={{ marginTop: 1 }} /> Pas de statistiques</li>
+            </ul>
+            <a href="/sell" className="bouton bouton-neutre bouton-large" style={{ borderRadius: 14 }}>Publier une annonce</a>
+          </section>
           {(['pro', 'verifie'] as const).map(b => {
             const a = AVANTAGES[b]
             const o = parBadge[b]
             const actif = b === 'pro' ? badges.pro : badges.verifie
+            const sombre = b === 'pro'
             return (
-              <section key={b} className="carte offre" style={choix?.badge === b ? { borderColor: a.couleur, boxShadow: '0 0 0 2px ' + a.fond } : undefined}>
-                <span className="stat-icone" style={{ background: a.fond, color: a.couleur, width: 44, height: 44, borderRadius: 12 }}><Icone nom={a.icone} taille={22} /></span>
-                <h2 style={{ fontSize: 20, fontWeight: 800 }}>{a.titre}</h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>{a.accroche}</p>
+              <section key={b} className={'formule' + (sombre ? ' formule-sombre' : '')} style={choix?.badge === b ? { boxShadow: '0 0 0 3px ' + a.couleur } : undefined}>
+                <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span className="stat-icone" style={{ background: a.fond, color: a.couleur, width: 44, height: 44, borderRadius: 14, margin: 0 }}><Icone nom={a.icone} taille={22} /></span>
+                  {sombre && <span className="pilule pilule-live">Commerçants</span>}
+                </span>
+                <p className="surtitre" style={{ marginTop: 6, color: sombre ? 'rgba(255,255,255,0.65)' : undefined }}>{a.sous}</p>
+                <h2 className="formule-nom">{a.titre}</h2>
+                <p className="formule-aide">{a.accroche}</p>
                 <p style={{ margin: '14px 0 2px' }}>
-                  <span style={{ fontSize: 34, fontWeight: 800 }}>{o ? prixAffiche(o.montant) : '…'}</span>
-                  <span style={{ color: 'var(--text-secondary)' }}> / {periode === 'mois' ? 'mois' : 'an'}</span>
+                  <span style={{ fontFamily: "'Inter Tight', Inter, sans-serif", fontSize: 38, fontWeight: 800 }}>{o ? prixAffiche(o.montant) : '…'}</span>
+                  <span style={{ opacity: 0.65 }}> / {periode === 'mois' ? 'mois' : 'an'}</span>
                 </p>
-                <p style={{ fontSize: 13, color: 'var(--cuivre)', fontWeight: 700, minHeight: 20 }}>
+                <p style={{ fontSize: 13, color: sombre ? '#F4B98A' : 'var(--cuivre)', fontWeight: 700, minHeight: 20 }}>
                   {periode === 'an' && economie(b) ? 'Tu économises ' + economie(b) : ''}
                 </p>
-                <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 18px', display: 'grid', gap: 8 }}>
+                <ul>
                   {a.liste.map(l => (
-                    <li key={l} style={{ display: 'flex', gap: 8, fontSize: 14, lineHeight: 1.45 }}>
-                      <Icone nom="verifie" taille={18} epaisseur={2.4} style={{ color: a.couleur, marginTop: 1 }} /> {l}
-                    </li>
+                    <li key={l}><Icone nom="verifie" taille={18} epaisseur={2.4} style={{ color: sombre ? '#5DC8D1' : a.couleur, marginTop: 1 }} /> {l}</li>
                   ))}
                 </ul>
-                <button type="button" className="bouton bouton-principal bouton-large" disabled={!o} onClick={() => choisir(o)}>
-                  {actif ? 'Prolonger' : 'Choisir'} · {o ? prixAffiche(o.montant) : ''}
+                <button type="button" className="bouton bouton-large" disabled={!o} onClick={() => choisir(o)}
+                  style={{ borderRadius: 14, background: sombre ? 'white' : 'var(--primary)', color: sombre ? 'var(--text)' : 'white' }}>
+                  {actif ? 'Prolonger' : b === 'pro' ? 'Ouvrir ma boutique' : 'Devenir vérifié'} · {o ? prixAffiche(o.montant) : ''}
                 </button>
               </section>
             )
@@ -188,7 +207,7 @@ export default function Offres() {
         )}
 
         {choix && (
-          <section className="carte" style={{ padding: 22, marginTop: 20 }}>
+          <section className="carte" style={{ padding: 22, marginTop: 20, borderRadius: 22 }}>
             <h2 style={{ fontSize: 19, fontWeight: 800 }}>Payer {prixAffiche(choix.montant)} · {choix.libelle}</h2>
 
             {operateursDispo.length === 0 ? (
@@ -225,13 +244,7 @@ export default function Offres() {
                     <input id="transaction" className="champ" maxLength={60} value={transaction} onChange={e => setTransaction(e.target.value)} />
                   </div>
                   {choix.badge === 'verifie' && (
-                    <div>
-                      <label className="etiquette-champ" htmlFor="piece">Photo de ta pièce d’identité (carte d’électeur, passeport ou permis)</label>
-                      <input id="piece" type="file" accept="image/jpeg,image/png,image/webp" className="champ" onChange={e => setPiece(e.target.files?.[0] || null)} />
-                      <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6, display: 'flex', gap: 6 }}>
-                        <Icone nom="bouclier" taille={14} /> Visible seulement par l’équipe DEALER, supprimée après la vérification.
-                      </p>
-                    </div>
+                    <p className="gps"><Icone nom="bouclier" taille={18} style={{ flexShrink: 0 }} /> Paie depuis le numéro mobile money enregistré à ton nom : c’est ce numéro que l’équipe DEALER vérifie. Aucune pièce d’identité n’est demandée.</p>
                   )}
                   {erreur && <p role="alert" style={{ color: '#991B1B', fontSize: 14 }}>{erreur}</p>}
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

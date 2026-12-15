@@ -7,7 +7,6 @@ const nextConfig: NextConfig = {
       // anciennes pages de démonstration
       { source: '/vendre', destination: '/sell', permanent: false },
       { source: '/produit/:id', destination: '/product/:id', permanent: false },
-      { source: '/boutique/:id', destination: '/profile/:id', permanent: false },
     ]
   },
   async headers() {
